@@ -31,9 +31,11 @@ window.Midnight.UI = {
             const imgUrl = chrome.runtime.getURL(theme.image);
             themeCardsHTML += `
                 <div class="theme-card ${isSelected ? 'active' : ''} ${isCurrent ? 'is-current' : ''}"
-                     data-theme-id="${theme.id}" data-scheme="${scheme}">
-                    <img src="${imgUrl}" class="theme-preview" alt="${theme.name}">
-                    <div class="theme-name">${theme.name}</div>
+                     data-theme-id="${theme.id}" data-scheme="${scheme}"
+                     role="button" tabindex="0" aria-pressed="${isSelected ? 'true' : 'false'}"
+                     title="${theme.name}">
+                    <img src="${imgUrl}" class="theme-preview" alt="" loading="lazy">
+                    <span class="theme-name">${theme.name}</span>
                     <span class="theme-slot-badge" aria-hidden="true">${scheme === 'light' ? SUN_ICON : MOON_ICON}</span>
                 </div>`;
         });
@@ -64,7 +66,7 @@ window.Midnight.UI = {
             <div class="midnight-content-area">
                 <div id="tab-themes" class="midnight-tab-content active">
                     <div class="midnight-theme-hint">Pick one light and one dark theme &mdash; the active one follows your system appearance. Select only one to keep it always.</div>
-                    <div class="midnight-theme-grid">${themeCardsHTML}</div>
+                    <div class="midnight-theme-grid" role="group" aria-label="Themes">${themeCardsHTML}</div>
                 </div>
 
                 <div id="tab-atmosphere" class="midnight-tab-content">
@@ -349,31 +351,40 @@ window.Midnight.UI = {
                 const isSelected = nextSelection[scheme] === themeId;
                 card.classList.toggle('active', isSelected);
                 card.classList.toggle('is-current', isSelected && themeId === activeTheme);
+                card.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
             });
         }
 
+        function chooseTheme(card) {
+            const themeId = card.getAttribute('data-theme-id');
+            const scheme = card.getAttribute('data-scheme');
+            const nextSelection = window.Midnight.Theme.getSelection();
+
+            // Clicking the selected theme removes it; one theme per scheme max.
+            if (nextSelection[scheme] === themeId) {
+                nextSelection[scheme] = null;
+            } else {
+                nextSelection[scheme] = themeId;
+            }
+
+            // Never leave the user with no theme at all: fall back to the pair.
+            if (!nextSelection.light && !nextSelection.dark) {
+                nextSelection.light = window.Midnight.Theme.DEFAULT_LIGHT_THEME;
+                nextSelection.dark = window.Midnight.Theme.DEFAULT_DARK_THEME;
+            }
+
+            window.Midnight.Theme.saveSelection(nextSelection);
+            window.Midnight.Theme.applyResolved();
+            refreshThemeCards();
+        }
+
         modal.querySelectorAll('.theme-card').forEach(card => {
-            card.addEventListener('click', () => {
-                const themeId = card.getAttribute('data-theme-id');
-                const scheme = card.getAttribute('data-scheme');
-                const nextSelection = window.Midnight.Theme.getSelection();
-
-                // Clicking the selected theme removes it; one theme per scheme max.
-                if (nextSelection[scheme] === themeId) {
-                    nextSelection[scheme] = null;
-                } else {
-                    nextSelection[scheme] = themeId;
+            card.addEventListener('click', () => chooseTheme(card));
+            card.addEventListener('keydown', (event) => {
+                if (event.key === 'Enter' || event.key === ' ') {
+                    event.preventDefault();
+                    chooseTheme(card);
                 }
-
-                // Never leave the user with no theme at all: fall back to the pair.
-                if (!nextSelection.light && !nextSelection.dark) {
-                    nextSelection.light = window.Midnight.Theme.DEFAULT_LIGHT_THEME;
-                    nextSelection.dark = window.Midnight.Theme.DEFAULT_DARK_THEME;
-                }
-
-                window.Midnight.Theme.saveSelection(nextSelection);
-                window.Midnight.Theme.applyResolved();
-                refreshThemeCards();
             });
         });
 

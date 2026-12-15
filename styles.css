@@ -781,22 +781,56 @@ body.midnight-quiz-active .cdk-drag.container > .fab-button {
     display: none !important;
 }
 
-/* Mobil quiz görünümünde geri butonu: model seçici gizlenir, geri butonu
-   soru sayacının hizasına taşınır. */
-body.midnight-quiz-active chat-app.mobile .side-nav-menu-button {
-    width: auto !important;
-    top: 14px !important;
-    left: 8px !important;
-    background-color: var(--theme-bg) !important;
-    border-radius: 9999px !important;
-    box-shadow: 0 1px 6px rgba(0, 0, 0, 0.10) !important;
-}
-
-body.midnight-quiz-active chat-app.mobile .side-nav-menu-button bard-mode-switcher {
+/* Quiz sırasında sol üstteki "<" (quiz + sohbetten çıkış) butonu gizlenir.
+   Onun yerine sağ üstteki Collapse (sohbete dön) butonu sol üste taşınır. */
+body.midnight-quiz-active .side-nav-menu-button {
     display: none !important;
 }
 
-body.midnight-quiz-active chat-app.mobile learning-immersive-panel .question-header-row {
+body.midnight-quiz-active .full-view-toggle-button {
+    position: fixed !important;
+    top: 22px !important;
+    left: 16px !important;
+    width: 40px !important;
+    height: 40px !important;
+    margin: 0 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    box-sizing: border-box !important;
+    background-color: var(--theme-surface) !important;
+    border: 1px solid var(--theme-border) !important;
+    border-radius: 9999px !important;
+    box-shadow: 0 1px 6px rgba(0, 0, 0, 0.10) !important;
+    z-index: 60 !important;
+}
+
+body.midnight-quiz-active .full-view-toggle-button button {
+    width: 38px !important;
+    height: 38px !important;
+    min-width: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    border-radius: 9999px !important;
+    background-color: transparent !important;
+    color: var(--theme-text) !important;
+}
+
+body.midnight-quiz-active .full-view-toggle-button button:hover {
+    background-color: var(--theme-secondary) !important;
+}
+
+body.midnight-quiz-active .full-view-toggle-button button mat-icon,
+body.midnight-quiz-active .full-view-toggle-button button gem-icon,
+body.midnight-quiz-active .full-view-toggle-button button mat-icon * {
+    color: var(--theme-text) !important;
+    fill: var(--theme-text) !important;
+}
+
+body.midnight-quiz-active learning-immersive-panel .question-header-row {
     padding-left: 64px !important;
 }
 

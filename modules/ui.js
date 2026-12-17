@@ -5,6 +5,7 @@ window.Midnight = window.Midnight || {};
 
 window.Midnight.UI = {
     inject: function () {
+        window.Midnight.watchNotebookSidebar?.();
         if (document.getElementById('midnight-settings-btn')) return;
 
         // --- 1. AYARLAR BUTONU ---
@@ -58,10 +59,24 @@ window.Midnight.UI = {
                 <div class="midnight-tabs">
                     <button class="midnight-tab-btn active" data-target="tab-themes">Themes</button>
                     <button class="midnight-tab-btn" data-target="tab-atmosphere">Atmosphere</button>
+                    <button hidden class="midnight-tab-btn" data-target="tab-settings">Settings</button>
                 </div>
             </div>
 
             <div class="midnight-content-area">
+                <div id="tab-settings" class="midnight-tab-content">
+                    <section class="midnight-split" hidden>
+                        <div class="atmosphere-item">
+                            <span class="atmosphere-info"><svg aria-hidden="true" class="lucide lucide-columns-2" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <rect width="18" height="18" x="3" y="3" rx="2" /> <path d="M12 3v18" /> </svg> Split View</span>
+                            <div class="midnight-split-actions">
+                                <button type="button" data-split="new" title="Open new chat" aria-label="Open new chat"><svg aria-hidden="true" class="lucide lucide-square-pen" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" /> <path d="M18.375 2.625a1 1 0 0 1 3 3l-9.013 9.014a2 2 0 0 1-.853.505l-2.873.84a.5.5 0 0 1-.62-.62l.84-2.873a2 2 0 0 1 .506-.852z" /> </svg></button>
+                                <button type="button" data-split="notebook" hidden title="Open new chat in this notebook" aria-label="Open new chat in this notebook"><svg aria-hidden="true" class="lucide lucide-notebook-pen" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M13.4 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7.4" /> <path d="M2 6h4" /> <path d="M2 10h4" /> <path d="M2 14h4" /> <path d="M2 18h4" /> <path d="M21.378 5.626a1 1 0 1 0-3.004-3.004l-5.01 5.012a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506z" /> </svg></button>
+                                <button type="button" data-split="exit" title="Exit split view" aria-label="Exit split view"><svg aria-hidden="true" class="lucide lucide-panel-right-close" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <rect width="18" height="18" x="3" y="3" rx="2" /> <path d="M15 3v18" /> <path d="m8 9 3 3-3 3" /> </svg></button>
+                            </div>
+                        </div>
+                        <p role="status"></p>
+                    </section>
+                </div>
                 <div id="tab-themes" class="midnight-tab-content active">
                     <div class="midnight-theme-hint">Pick one light and one dark theme &mdash; the active one follows your system appearance. Select only one to keep it always.</div>
                     <div class="midnight-theme-grid">${themeCardsHTML}</div>
@@ -119,6 +134,7 @@ window.Midnight.UI = {
             </div>
         `;
         document.body.appendChild(modal);
+        const refreshSplitView = window.Midnight.setupSplitView(modal);
 
         // --- 3. DRAGGABLE SETTINGS BUTTON ---
         const SETTINGS_POS_KEY = 'midnight-settings-pos';
@@ -223,6 +239,7 @@ window.Midnight.UI = {
                 modal.style.display = 'none';
             } else {
                 modal.style.display = 'block';
+                refreshSplitView();
                 positionSettingsModal();
             }
         }

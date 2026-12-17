@@ -539,27 +539,56 @@ body.dark-theme input[type=range]::-webkit-slider-runnable-track {
     background: rgba(255, 255, 255, 0.15);
 }
 
-.midnight-split {
-    padding: 14px;
-    margin-bottom: 14px;
-    border: 1px solid var(--theme-border);
-    border-radius: 14px;
-    color: var(--theme-text);
+#tab-settings .atmosphere-item {
+    padding: 10px 12px;
+    min-height: 56px;
+    box-sizing: border-box;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+#tab-settings .atmosphere-info {
+    font-size: 14px;
+    font-weight: 500;
+}
+
+#tab-settings .lucide {
+    width: 18px;
+    height: 18px;
+}
+
+#tab-settings .lucide,
+#tab-settings .lucide * {
+    fill: none !important;
+    stroke: currentColor;
+}
+
+.midnight-split-actions {
+    display: flex;
+    gap: 4px;
+}
+
+.midnight-split p:empty,
+.midnight-split button[hidden] {
+    display: none;
 }
 
 .midnight-split p {
-    font-size: 13px;
-    margin: 6px 0 12px;
+    font-size: 12px;
+    margin: 0 0 10px;
 }
 
 .midnight-split button {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
     background: var(--theme-surface);
     color: var(--theme-text);
     border: 1px solid var(--theme-border);
-    padding: 9px 12px;
-    border-radius: 10px;
+    padding: 0;
+    border-radius: 9px;
     cursor: pointer;
-    margin: 2px 0;
 }
 
 .midnight-split button:hover,

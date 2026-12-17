@@ -58,10 +58,20 @@ window.Midnight.UI = {
                 <div class="midnight-tabs">
                     <button class="midnight-tab-btn active" data-target="tab-themes">Themes</button>
                     <button class="midnight-tab-btn" data-target="tab-atmosphere">Atmosphere</button>
+                    <button hidden class="midnight-tab-btn" data-target="tab-settings">Settings</button>
                 </div>
             </div>
 
             <div class="midnight-content-area">
+                <div id="tab-settings" class="midnight-tab-content">
+                    <section class="midnight-split" hidden>
+                        <strong>Split View</strong>
+                        <p role="status"></p>
+                        <button type="button" data-split="current">Split Current Chat</button>
+                        <button type="button" data-split="new">Split New Chat</button>
+                        <button type="button" data-split="exit">Exit Split View</button>
+                    </section>
+                </div>
                 <div id="tab-themes" class="midnight-tab-content active">
                     <div class="midnight-theme-hint">Pick one light and one dark theme &mdash; the active one follows your system appearance. Select only one to keep it always.</div>
                     <div class="midnight-theme-grid">${themeCardsHTML}</div>
@@ -119,6 +129,7 @@ window.Midnight.UI = {
             </div>
         `;
         document.body.appendChild(modal);
+        const refreshSplitView = window.Midnight.setupSplitView(modal);
 
         // --- 3. DRAGGABLE SETTINGS BUTTON ---
         const SETTINGS_POS_KEY = 'midnight-settings-pos';
@@ -223,6 +234,7 @@ window.Midnight.UI = {
                 modal.style.display = 'none';
             } else {
                 modal.style.display = 'block';
+                refreshSplitView();
                 positionSettingsModal();
             }
         }

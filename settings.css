@@ -538,3 +538,32 @@ input[type=range]:active::-webkit-slider-thumb {
 body.dark-theme input[type=range]::-webkit-slider-runnable-track {
     background: rgba(255, 255, 255, 0.15);
 }
+
+.midnight-split {
+    padding: 14px;
+    margin-bottom: 14px;
+    border: 1px solid var(--theme-border);
+    border-radius: 14px;
+    color: var(--theme-text);
+}
+
+.midnight-split p {
+    font-size: 13px;
+    margin: 6px 0 12px;
+}
+
+.midnight-split button {
+    background: var(--theme-surface);
+    color: var(--theme-text);
+    border: 1px solid var(--theme-border);
+    padding: 9px 12px;
+    border-radius: 10px;
+    cursor: pointer;
+    margin: 2px 0;
+}
+
+.midnight-split button:hover,
+.midnight-split button:focus-visible {
+    border-color: var(--theme-accent);
+    background: color-mix(in srgb, var(--theme-accent) 12%, var(--theme-surface));
+}

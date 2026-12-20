@@ -39,6 +39,16 @@
                 "modules/ui.js",
                 "content.js"
             ]
+        },
+        {
+            "matches": [
+                "https://gemini.google.com/*"
+            ],
+            "js": [
+                "modules/scroll-lock.js"
+            ],
+            "run_at": "document_start",
+            "world": "MAIN"
         }
     ],
     "web_accessible_resources": [

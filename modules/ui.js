@@ -43,6 +43,7 @@ window.Midnight.UI = {
         const isRain = localStorage.getItem('weather-rain') === 'true' ? 'checked' : '';
         const isFirefly = localStorage.getItem('weather-firefly') === 'true' ? 'checked' : '';
         const isSakura = localStorage.getItem('weather-sakura') === 'true' ? 'checked' : '';
+        const isKeepScrollPosition = localStorage.getItem('midnight-keep-scroll-position') === 'true' ? 'checked' : '';
 
         // Slider Değerleri (Yoksa varsayılan)
         const snowDensity = localStorage.getItem('snow-density') || 200;
@@ -58,6 +59,7 @@ window.Midnight.UI = {
                 <div class="midnight-tabs">
                     <button class="midnight-tab-btn active" data-target="tab-themes">Themes</button>
                     <button class="midnight-tab-btn" data-target="tab-atmosphere">Atmosphere</button>
+                    <button class="midnight-tab-btn" data-target="tab-settings">Settings</button>
                 </div>
             </div>
 
@@ -102,6 +104,19 @@ window.Midnight.UI = {
                         </div>
                         <label class="switch">
                             <input type="checkbox" class="weather-toggle" data-effect="sakura" ${isSakura}>
+                            <span class="slider round"></span>
+                        </label>
+                    </div>
+                </div>
+
+                <div id="tab-settings" class="midnight-tab-content">
+                    <div class="atmosphere-item">
+                        <div class="atmosphere-info">
+                            <svg aria-hidden="true" class="lucide lucide-anchor" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22V8"/><path d="M5 12H2a10 10 0 0 0 20 0h-3"/><circle cx="12" cy="5" r="3"/></svg>
+                            <span class="atmosphere-name" title="Stay in place when new Gemini messages or replies appear">Keep Scroll Position</span>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" id="keep-scroll-position-toggle" ${isKeepScrollPosition}>
                             <span class="slider round"></span>
                         </label>
                     </div>
@@ -318,6 +333,19 @@ window.Midnight.UI = {
             t.classList.add('active');
             document.getElementById(t.getAttribute('data-target')).classList.add('active');
         }));
+
+        // Yeni mesajlarda otomatik kaydırmayı engelle: anında uygula ve diğer sekmelerle eşitle.
+        const keepScrollToggle = document.getElementById('keep-scroll-position-toggle');
+        keepScrollToggle.addEventListener('change', (e) => {
+            const enabled = e.target.checked;
+            localStorage.setItem('midnight-keep-scroll-position', enabled ? 'true' : 'false');
+            window.dispatchEvent(new CustomEvent('midnight-keep-scroll-position-change'));
+        });
+        window.addEventListener('storage', (e) => {
+            if (!e.key || e.key === 'midnight-keep-scroll-position') {
+                keepScrollToggle.checked = localStorage.getItem('midnight-keep-scroll-position') === 'true';
+            }
+        });
 
         // Theme selection: max one light + one dark, both follow the system theme.
         function refreshThemeCards() {

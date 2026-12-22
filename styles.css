@@ -135,6 +135,42 @@ intent-card button:hover {
     overflow: hidden !important;
 }
 
+body[class*="theme-"] gem-nav-list-item .new-badge {
+    background: var(--theme-accent) !important;
+}
+
+body[class*="theme-"] gem-nav-list-item .new-badge .new-badge-label {
+    color: var(--theme-on-accent, var(--theme-bg)) !important;
+    -webkit-text-fill-color: currentColor !important;
+}
+
+/* Gemini'nin ortak kod ve ağaç görünümü */
+body[class*="theme-"] code-block-header-shell {
+    background: var(--theme-surface) !important;
+    border: 1px solid var(--theme-border) !important;
+    border-radius: 16px !important;
+    box-sizing: border-box;
+}
+
+body[class*="theme-"] code-block-header-shell :is(.header-bar, .code-pane) {
+    background: var(--theme-surface) !important;
+    color: var(--theme-text) !important;
+}
+
+body[class*="theme-"] code-block-header-shell .header-bar {
+    border-bottom: 1px solid var(--theme-border);
+}
+
+body[class*="theme-"] code-block-header-shell .gem-segmented-button-row {
+    background: var(--theme-secondary, var(--theme-border)) !important;
+}
+
+body[class*="theme-"] code-block-header-shell .code-pane :is(pre, code) {
+    background: transparent !important;
+    border: 0 !important;
+    color: var(--theme-text) !important;
+}
+
 /* 7. PRO / UPGRADE BUTONU (Senin sevdiğin ayar) */
 upsell-button button,
 [data-test-id="bard-upsell-menu-button"],

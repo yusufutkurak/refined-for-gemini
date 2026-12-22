@@ -22,9 +22,10 @@ function mainLoop() {
     window.Midnight.Theme.applyColorScheme(savedTheme);
     window.Midnight.Theme.cleanUp();
 
-    // Quiz tam ekran paneli görünürken CSS kapsamı için body sınıfını güncelle.
+    // Quiz tam ekran paneli görünürken ve quiz optimizasyonu açıkken CSS kapsamı için body sınıfını güncelle.
     // Panel kapandığında DOM'da kalabildiği için yüksekliğe bakıyoruz.
-    const quizOpen = [...document.querySelectorAll('learning-immersive-panel')]
+    const quizOptimizationEnabled = localStorage.getItem('midnight-quiz-optimization') !== 'false';
+    const quizOpen = quizOptimizationEnabled && [...document.querySelectorAll('learning-immersive-panel')]
         .some(el => el.getBoundingClientRect().height > 0);
     if (document.body.classList.contains('midnight-quiz-active') !== quizOpen) {
         document.body.classList.toggle('midnight-quiz-active', quizOpen);

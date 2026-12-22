@@ -45,6 +45,7 @@ window.Midnight.UI = {
         const isRain = localStorage.getItem('weather-rain') === 'true' ? 'checked' : '';
         const isFirefly = localStorage.getItem('weather-firefly') === 'true' ? 'checked' : '';
         const isSakura = localStorage.getItem('weather-sakura') === 'true' ? 'checked' : '';
+        const isQuizOptimization = localStorage.getItem('midnight-quiz-optimization') !== 'false' ? 'checked' : '';
 
         // Slider Değerleri (Yoksa varsayılan)
         const snowDensity = localStorage.getItem('snow-density') || 200;
@@ -60,6 +61,7 @@ window.Midnight.UI = {
                 <div class="midnight-tabs">
                     <button class="midnight-tab-btn active" data-target="tab-themes">Themes</button>
                     <button class="midnight-tab-btn" data-target="tab-atmosphere">Atmosphere</button>
+                    <button class="midnight-tab-btn" data-target="tab-settings">Settings</button>
                 </div>
             </div>
 
@@ -106,6 +108,22 @@ window.Midnight.UI = {
                             <input type="checkbox" class="weather-toggle" data-effect="sakura" ${isSakura}>
                             <span class="slider round"></span>
                         </label>
+                    </div>
+                </div>
+
+                <div id="tab-settings" class="midnight-tab-content">
+                    <div class="atmosphere-item">
+                        <div class="atmosphere-info">
+                            <span class="atmosphere-icon">🎯</span>
+                            <span class="atmosphere-name">Quiz Optimization</span>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" id="quiz-optimization-toggle" ${isQuizOptimization}>
+                            <span class="slider round"></span>
+                        </label>
+                    </div>
+                    <div class="quiz-settings-hint">
+                        Extra styling for the immersive quiz: card-style answer options, clear correct/incorrect feedback, a themed explanation box, question navigator states, and hiding the Ask Gemini button. Takes effect immediately.
                     </div>
                 </div>
             </div>
@@ -339,6 +357,17 @@ window.Midnight.UI = {
             t.classList.add('active');
             document.getElementById(t.getAttribute('data-target')).classList.add('active');
         }));
+
+        // Quiz optimizasyonu: aç/kapat ve mevcut quiz ekranına anında uygula.
+        const quizOptimizationToggle = document.getElementById('quiz-optimization-toggle');
+        quizOptimizationToggle.addEventListener('change', (e) => {
+            const enabled = e.target.checked;
+            localStorage.setItem('midnight-quiz-optimization', enabled ? 'true' : 'false');
+
+            const quizOpen = [...document.querySelectorAll('learning-immersive-panel')]
+                .some(el => el.getBoundingClientRect().height > 0);
+            document.body.classList.toggle('midnight-quiz-active', enabled && quizOpen);
+        });
 
         // Theme selection: max one light + one dark, both follow the system theme.
         function refreshThemeCards() {

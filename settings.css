@@ -136,7 +136,7 @@
 
 .midnight-tab-btn.active {
     opacity: 1;
-    color: var(--theme-accent);
+    color: var(--theme-title);
     font-weight: 600;
 }
 
@@ -147,7 +147,7 @@
     left: 0;
     width: 100%;
     height: 2px;
-    background-color: var(--theme-accent);
+    background-color: var(--theme-title);
     border-radius: 2px 2px 0 0;
 }
 
@@ -316,6 +316,14 @@
 .atmosphere-name {
     font-size: 14px;
     font-weight: 500;
+}
+
+.quiz-settings-hint {
+    margin: -2px 2px 0;
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--theme-text);
+    opacity: 0.72;
 }
 
 /* SWITCH (ANAHTAR) */

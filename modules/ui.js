@@ -5,6 +5,7 @@ window.Midnight = window.Midnight || {};
 
 window.Midnight.UI = {
     inject: function () {
+        window.Midnight.watchNotebookSidebar?.();
         if (document.getElementById('midnight-settings-btn')) return;
 
         // --- 1. AYARLAR BUTONU ---
@@ -31,9 +32,11 @@ window.Midnight.UI = {
             const imgUrl = chrome.runtime.getURL(theme.image);
             themeCardsHTML += `
                 <div class="theme-card ${isSelected ? 'active' : ''} ${isCurrent ? 'is-current' : ''}"
-                     data-theme-id="${theme.id}" data-scheme="${scheme}">
-                    <img src="${imgUrl}" class="theme-preview" alt="${theme.name}">
-                    <div class="theme-name">${theme.name}</div>
+                     data-theme-id="${theme.id}" data-scheme="${scheme}"
+                     role="button" tabindex="0" aria-pressed="${isSelected ? 'true' : 'false'}"
+                     title="${theme.name}">
+                    <img src="${imgUrl}" class="theme-preview" alt="" loading="lazy">
+                    <span class="theme-name">${theme.name}</span>
                     <span class="theme-slot-badge" aria-hidden="true">${scheme === 'light' ? SUN_ICON : MOON_ICON}</span>
                 </div>`;
         });
@@ -43,7 +46,7 @@ window.Midnight.UI = {
         const isRain = localStorage.getItem('weather-rain') === 'true' ? 'checked' : '';
         const isFirefly = localStorage.getItem('weather-firefly') === 'true' ? 'checked' : '';
         const isSakura = localStorage.getItem('weather-sakura') === 'true' ? 'checked' : '';
-        const isKeepScrollPosition = localStorage.getItem('midnight-keep-scroll-position') === 'true' ? 'checked' : '';
+        const isQuizOptimization = localStorage.getItem('midnight-quiz-optimization') !== 'false' ? 'checked' : '';
 
         // Slider Değerleri (Yoksa varsayılan)
         const snowDensity = localStorage.getItem('snow-density') || 200;
@@ -64,9 +67,22 @@ window.Midnight.UI = {
             </div>
 
             <div class="midnight-content-area">
+                <div id="tab-settings" class="midnight-tab-content">
+                    <section class="midnight-split" hidden>
+                        <div class="atmosphere-item">
+                            <span class="atmosphere-info"><svg aria-hidden="true" class="lucide lucide-columns-2" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <rect width="18" height="18" x="3" y="3" rx="2" /> <path d="M12 3v18" /> </svg> Split View</span>
+                            <div class="midnight-split-actions">
+                                <button type="button" data-split="new" title="Open new chat" aria-label="Open new chat"><svg aria-hidden="true" class="lucide lucide-square-pen" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" /> <path d="M18.375 2.625a1 1 0 0 1 3 3l-9.013 9.014a2 2 0 0 1-.853.505l-2.873.84a.5.5 0 0 1-.62-.62l.84-2.873a2 2 0 0 1 .506-.852z" /> </svg></button>
+                                <button type="button" data-split="notebook" hidden title="Open new chat in this notebook" aria-label="Open new chat in this notebook"><svg aria-hidden="true" class="lucide lucide-notebook-pen" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M13.4 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7.4" /> <path d="M2 6h4" /> <path d="M2 10h4" /> <path d="M2 14h4" /> <path d="M2 18h4" /> <path d="M21.378 5.626a1 1 0 1 0-3.004-3.004l-5.01 5.012a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506z" /> </svg></button>
+                                <button type="button" data-split="exit" title="Exit split view" aria-label="Exit split view"><svg aria-hidden="true" class="lucide lucide-panel-right-close" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <rect width="18" height="18" x="3" y="3" rx="2" /> <path d="M15 3v18" /> <path d="m8 9 3 3-3 3" /> </svg></button>
+                            </div>
+                        </div>
+                        <p role="status"></p>
+                    </section>
+                </div>
                 <div id="tab-themes" class="midnight-tab-content active">
                     <div class="midnight-theme-hint">Pick one light and one dark theme &mdash; the active one follows your system appearance. Select only one to keep it always.</div>
-                    <div class="midnight-theme-grid">${themeCardsHTML}</div>
+                    <div class="midnight-theme-grid" role="group" aria-label="Themes">${themeCardsHTML}</div>
                 </div>
 
                 <div id="tab-atmosphere" class="midnight-tab-content">
@@ -112,13 +128,16 @@ window.Midnight.UI = {
                 <div id="tab-settings" class="midnight-tab-content">
                     <div class="atmosphere-item">
                         <div class="atmosphere-info">
-                            <svg aria-hidden="true" class="lucide lucide-anchor" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22V8"/><path d="M5 12H2a10 10 0 0 0 20 0h-3"/><circle cx="12" cy="5" r="3"/></svg>
-                            <span class="atmosphere-name" title="Stay in place when new Gemini messages or replies appear">Keep Scroll Position</span>
+                            <span class="atmosphere-icon">🎯</span>
+                            <span class="atmosphere-name">Quiz Optimization</span>
                         </div>
                         <label class="switch">
-                            <input type="checkbox" id="keep-scroll-position-toggle" ${isKeepScrollPosition}>
+                            <input type="checkbox" id="quiz-optimization-toggle" ${isQuizOptimization}>
                             <span class="slider round"></span>
                         </label>
+                    </div>
+                    <div class="quiz-settings-hint">
+                        Extra styling for the immersive quiz: card-style answer options, clear correct/incorrect feedback, a themed explanation box, question navigator states, and hiding the Ask Gemini button. Takes effect immediately.
                     </div>
                 </div>
             </div>
@@ -134,13 +153,17 @@ window.Midnight.UI = {
             </div>
         `;
         document.body.appendChild(modal);
+        const refreshSplitView = window.Midnight.setupSplitView(modal);
 
-        // --- 3. DRAGGABLE SETTINGS BUTTON ---
-        const SETTINGS_POS_KEY = 'midnight-settings-pos';
+        // --- 3. DRAGGABLE SETTINGS BUTTON (docked to a side) ---
+        // The position is stored as a side + vertical offset instead of absolute
+        // pixels, so resizing the window keeps the gear on the edge instead of
+        // stranding it somewhere in the middle of the page.
+        const SETTINGS_POS_KEY = 'midnight-settings-pos-v2';
         const SETTINGS_EDGE_MARGIN = 15;
-        const SETTINGS_DEFAULT_TOP = 75;
+        const SETTINGS_DEFAULT_TOP = 88;
         const SETTINGS_DRAG_THRESHOLD = 4;
-        const SETTINGS_EDGE_SNAP = 8;
+        let settingsSide = 'right';
 
         function getSettingsButtonSize() {
             return { w: btn.offsetWidth || 42, h: btn.offsetHeight || 42 };
@@ -148,9 +171,11 @@ window.Midnight.UI = {
 
         function clampSettingsButtonPosition(x, y) {
             const { w, h } = getSettingsButtonSize();
+            const maxX = Math.max(SETTINGS_EDGE_MARGIN, window.innerWidth - w - SETTINGS_EDGE_MARGIN);
+            const maxY = Math.max(SETTINGS_EDGE_MARGIN, window.innerHeight - h - SETTINGS_EDGE_MARGIN);
             return {
-                x: Math.min(Math.max(x, -w / 2), window.innerWidth - w / 2),
-                y: Math.min(Math.max(y, -h / 2), window.innerHeight - h / 2)
+                x: Math.min(Math.max(x, SETTINGS_EDGE_MARGIN), maxX),
+                y: Math.min(Math.max(y, SETTINGS_EDGE_MARGIN), maxY)
             };
         }
 
@@ -170,16 +195,27 @@ window.Midnight.UI = {
             };
         }
 
+        function dockSettingsButton(side, y) {
+            settingsSide = side === 'left' ? 'left' : 'right';
+            const { w } = getSettingsButtonSize();
+            const x = settingsSide === 'left'
+                ? SETTINGS_EDGE_MARGIN
+                : window.innerWidth - w - SETTINGS_EDGE_MARGIN;
+            return setSettingsButtonPosition(x, y);
+        }
+
         function saveSettingsButtonPosition() {
             try {
-                localStorage.setItem(SETTINGS_POS_KEY, JSON.stringify(getSettingsButtonPosition()));
+                localStorage.setItem(SETTINGS_POS_KEY, JSON.stringify({
+                    side: settingsSide,
+                    y: getSettingsButtonPosition().y
+                }));
             } catch (e) {
                 // localStorage may be unavailable
             }
         }
 
         function restoreSettingsButtonPosition() {
-            const { w } = getSettingsButtonSize();
             let saved = null;
             try {
                 saved = JSON.parse(localStorage.getItem(SETTINGS_POS_KEY) || 'null');
@@ -187,26 +223,29 @@ window.Midnight.UI = {
                 // Ignore invalid saved data
             }
 
-            if (saved && Number.isFinite(saved.x) && Number.isFinite(saved.y)) {
-                setSettingsButtonPosition(saved.x, saved.y);
-            } else {
-                setSettingsButtonPosition(window.innerWidth - SETTINGS_EDGE_MARGIN - w, SETTINGS_DEFAULT_TOP);
+            if (saved && (saved.side === 'left' || saved.side === 'right') && Number.isFinite(saved.y)) {
+                dockSettingsButton(saved.side, saved.y);
+                return;
             }
+
+            // Migrate the old absolute {x, y} format: keep the height and dock
+            // to the nearest side. An old position from a wider window could
+            // otherwise leave the gear floating in the middle.
+            if (saved && Number.isFinite(saved.x) && Number.isFinite(saved.y)) {
+                const { w } = getSettingsButtonSize();
+                const side = saved.x + w / 2 < window.innerWidth / 2 ? 'left' : 'right';
+                dockSettingsButton(side, saved.y);
+                return;
+            }
+
+            dockSettingsButton('right', SETTINGS_DEFAULT_TOP);
         }
 
         function snapSettingsButtonToEdge() {
-            const { w, h } = getSettingsButtonSize();
+            const { w } = getSettingsButtonSize();
             const { x, y } = getSettingsButtonPosition();
-            let nextX = x;
-            let nextY = y;
-
-            if (x <= SETTINGS_EDGE_SNAP) nextX = -w / 2;
-            else if (x + w >= window.innerWidth - SETTINGS_EDGE_SNAP) nextX = window.innerWidth - w / 2;
-
-            if (y <= SETTINGS_EDGE_SNAP) nextY = -h / 2;
-            else if (y + h >= window.innerHeight - SETTINGS_EDGE_SNAP) nextY = window.innerHeight - h / 2;
-
-            setSettingsButtonPosition(nextX, nextY);
+            const side = x + w / 2 < window.innerWidth / 2 ? 'left' : 'right';
+            return dockSettingsButton(side, y);
         }
 
         function positionSettingsModal() {
@@ -238,6 +277,7 @@ window.Midnight.UI = {
                 modal.style.display = 'none';
             } else {
                 modal.style.display = 'block';
+                refreshSplitView();
                 positionSettingsModal();
             }
         }
@@ -314,8 +354,8 @@ window.Midnight.UI = {
             });
 
             window.addEventListener('resize', () => {
-                const pos = getSettingsButtonPosition();
-                setSettingsButtonPosition(pos.x, pos.y);
+                const { y } = getSettingsButtonPosition();
+                dockSettingsButton(settingsSide, y);
                 positionSettingsModal();
             });
         }
@@ -334,17 +374,15 @@ window.Midnight.UI = {
             document.getElementById(t.getAttribute('data-target')).classList.add('active');
         }));
 
-        // Yeni mesajlarda otomatik kaydırmayı engelle: anında uygula ve diğer sekmelerle eşitle.
-        const keepScrollToggle = document.getElementById('keep-scroll-position-toggle');
-        keepScrollToggle.addEventListener('change', (e) => {
+        // Quiz optimizasyonu: aç/kapat ve mevcut quiz ekranına anında uygula.
+        const quizOptimizationToggle = document.getElementById('quiz-optimization-toggle');
+        quizOptimizationToggle.addEventListener('change', (e) => {
             const enabled = e.target.checked;
-            localStorage.setItem('midnight-keep-scroll-position', enabled ? 'true' : 'false');
-            window.dispatchEvent(new CustomEvent('midnight-keep-scroll-position-change'));
-        });
-        window.addEventListener('storage', (e) => {
-            if (!e.key || e.key === 'midnight-keep-scroll-position') {
-                keepScrollToggle.checked = localStorage.getItem('midnight-keep-scroll-position') === 'true';
-            }
+            localStorage.setItem('midnight-quiz-optimization', enabled ? 'true' : 'false');
+
+            const quizOpen = [...document.querySelectorAll('learning-immersive-panel')]
+                .some(el => el.getBoundingClientRect().height > 0);
+            document.body.classList.toggle('midnight-quiz-active', enabled && quizOpen);
         });
 
         // Theme selection: max one light + one dark, both follow the system theme.
@@ -358,31 +396,40 @@ window.Midnight.UI = {
                 const isSelected = nextSelection[scheme] === themeId;
                 card.classList.toggle('active', isSelected);
                 card.classList.toggle('is-current', isSelected && themeId === activeTheme);
+                card.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
             });
         }
 
+        function chooseTheme(card) {
+            const themeId = card.getAttribute('data-theme-id');
+            const scheme = card.getAttribute('data-scheme');
+            const nextSelection = window.Midnight.Theme.getSelection();
+
+            // Clicking the selected theme removes it; one theme per scheme max.
+            if (nextSelection[scheme] === themeId) {
+                nextSelection[scheme] = null;
+            } else {
+                nextSelection[scheme] = themeId;
+            }
+
+            // Never leave the user with no theme at all: fall back to the pair.
+            if (!nextSelection.light && !nextSelection.dark) {
+                nextSelection.light = window.Midnight.Theme.DEFAULT_LIGHT_THEME;
+                nextSelection.dark = window.Midnight.Theme.DEFAULT_DARK_THEME;
+            }
+
+            window.Midnight.Theme.saveSelection(nextSelection);
+            window.Midnight.Theme.applyResolved();
+            refreshThemeCards();
+        }
+
         modal.querySelectorAll('.theme-card').forEach(card => {
-            card.addEventListener('click', () => {
-                const themeId = card.getAttribute('data-theme-id');
-                const scheme = card.getAttribute('data-scheme');
-                const nextSelection = window.Midnight.Theme.getSelection();
-
-                // Clicking the selected theme removes it; one theme per scheme max.
-                if (nextSelection[scheme] === themeId) {
-                    nextSelection[scheme] = null;
-                } else {
-                    nextSelection[scheme] = themeId;
+            card.addEventListener('click', () => chooseTheme(card));
+            card.addEventListener('keydown', (event) => {
+                if (event.key === 'Enter' || event.key === ' ') {
+                    event.preventDefault();
+                    chooseTheme(card);
                 }
-
-                // Never leave the user with no theme at all: fall back to the pair.
-                if (!nextSelection.light && !nextSelection.dark) {
-                    nextSelection.light = window.Midnight.Theme.DEFAULT_LIGHT_THEME;
-                    nextSelection.dark = window.Midnight.Theme.DEFAULT_DARK_THEME;
-                }
-
-                window.Midnight.Theme.saveSelection(nextSelection);
-                window.Midnight.Theme.applyResolved();
-                refreshThemeCards();
             });
         });
 

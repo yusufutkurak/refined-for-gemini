@@ -561,3 +561,61 @@ input[type=range]:active::-webkit-slider-thumb {
 body.dark-theme input[type=range]::-webkit-slider-runnable-track {
     background: rgba(255, 255, 255, 0.15);
 }
+
+#tab-settings .atmosphere-item {
+    padding: 10px 12px;
+    min-height: 56px;
+    box-sizing: border-box;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+#tab-settings .atmosphere-info {
+    font-size: 14px;
+    font-weight: 500;
+}
+
+#tab-settings .lucide {
+    width: 18px;
+    height: 18px;
+}
+
+#tab-settings .lucide,
+#tab-settings .lucide * {
+    fill: none !important;
+    stroke: currentColor;
+}
+
+.midnight-split-actions {
+    display: flex;
+    gap: 4px;
+}
+
+.midnight-split p:empty,
+.midnight-split button[hidden] {
+    display: none;
+}
+
+.midnight-split p {
+    font-size: 12px;
+    margin: 0 0 10px;
+}
+
+.midnight-split button {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    background: var(--theme-surface);
+    color: var(--theme-text);
+    border: 1px solid var(--theme-border);
+    padding: 0;
+    border-radius: 9px;
+    cursor: pointer;
+}
+
+.midnight-split button:hover,
+.midnight-split button:focus-visible {
+    border-color: var(--theme-accent);
+    background: color-mix(in srgb, var(--theme-accent) 12%, var(--theme-surface));
+}

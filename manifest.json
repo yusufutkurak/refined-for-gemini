@@ -15,6 +15,7 @@
             "strict_min_version": "109.0"
         }
     },
+    "background": { "service_worker": "modules/split-worker.js" },
     "content_scripts": [
         {
             "matches": [
@@ -36,6 +37,7 @@
                 "modules/atmospheres/sakura.js",
                 "modules/atmospheres/flame.js",
                 "modules/atmospheres/manager.js",
+                "modules/split-view.js",
                 "modules/ui.js",
                 "content.js"
             ]

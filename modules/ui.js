@@ -31,9 +31,11 @@ window.Midnight.UI = {
             const imgUrl = chrome.runtime.getURL(theme.image);
             themeCardsHTML += `
                 <div class="theme-card ${isSelected ? 'active' : ''} ${isCurrent ? 'is-current' : ''}"
-                     data-theme-id="${theme.id}" data-scheme="${scheme}">
-                    <img src="${imgUrl}" class="theme-preview" alt="${theme.name}">
-                    <div class="theme-name">${theme.name}</div>
+                     data-theme-id="${theme.id}" data-scheme="${scheme}"
+                     role="button" tabindex="0" aria-pressed="${isSelected ? 'true' : 'false'}"
+                     title="${theme.name}">
+                    <img src="${imgUrl}" class="theme-preview" alt="" loading="lazy">
+                    <span class="theme-name">${theme.name}</span>
                     <span class="theme-slot-badge" aria-hidden="true">${scheme === 'light' ? SUN_ICON : MOON_ICON}</span>
                 </div>`;
         });
@@ -64,7 +66,7 @@ window.Midnight.UI = {
             <div class="midnight-content-area">
                 <div id="tab-themes" class="midnight-tab-content active">
                     <div class="midnight-theme-hint">Pick one light and one dark theme &mdash; the active one follows your system appearance. Select only one to keep it always.</div>
-                    <div class="midnight-theme-grid">${themeCardsHTML}</div>
+                    <div class="midnight-theme-grid" role="group" aria-label="Themes">${themeCardsHTML}</div>
                 </div>
 
                 <div id="tab-atmosphere" class="midnight-tab-content">
@@ -120,12 +122,15 @@ window.Midnight.UI = {
         `;
         document.body.appendChild(modal);
 
-        // --- 3. DRAGGABLE SETTINGS BUTTON ---
-        const SETTINGS_POS_KEY = 'midnight-settings-pos';
+        // --- 3. DRAGGABLE SETTINGS BUTTON (docked to a side) ---
+        // The position is stored as a side + vertical offset instead of absolute
+        // pixels, so resizing the window keeps the gear on the edge instead of
+        // stranding it somewhere in the middle of the page.
+        const SETTINGS_POS_KEY = 'midnight-settings-pos-v2';
         const SETTINGS_EDGE_MARGIN = 15;
-        const SETTINGS_DEFAULT_TOP = 75;
+        const SETTINGS_DEFAULT_TOP = 88;
         const SETTINGS_DRAG_THRESHOLD = 4;
-        const SETTINGS_EDGE_SNAP = 8;
+        let settingsSide = 'right';
 
         function getSettingsButtonSize() {
             return { w: btn.offsetWidth || 42, h: btn.offsetHeight || 42 };
@@ -133,9 +138,11 @@ window.Midnight.UI = {
 
         function clampSettingsButtonPosition(x, y) {
             const { w, h } = getSettingsButtonSize();
+            const maxX = Math.max(SETTINGS_EDGE_MARGIN, window.innerWidth - w - SETTINGS_EDGE_MARGIN);
+            const maxY = Math.max(SETTINGS_EDGE_MARGIN, window.innerHeight - h - SETTINGS_EDGE_MARGIN);
             return {
-                x: Math.min(Math.max(x, -w / 2), window.innerWidth - w / 2),
-                y: Math.min(Math.max(y, -h / 2), window.innerHeight - h / 2)
+                x: Math.min(Math.max(x, SETTINGS_EDGE_MARGIN), maxX),
+                y: Math.min(Math.max(y, SETTINGS_EDGE_MARGIN), maxY)
             };
         }
 
@@ -155,16 +162,27 @@ window.Midnight.UI = {
             };
         }
 
+        function dockSettingsButton(side, y) {
+            settingsSide = side === 'left' ? 'left' : 'right';
+            const { w } = getSettingsButtonSize();
+            const x = settingsSide === 'left'
+                ? SETTINGS_EDGE_MARGIN
+                : window.innerWidth - w - SETTINGS_EDGE_MARGIN;
+            return setSettingsButtonPosition(x, y);
+        }
+
         function saveSettingsButtonPosition() {
             try {
-                localStorage.setItem(SETTINGS_POS_KEY, JSON.stringify(getSettingsButtonPosition()));
+                localStorage.setItem(SETTINGS_POS_KEY, JSON.stringify({
+                    side: settingsSide,
+                    y: getSettingsButtonPosition().y
+                }));
             } catch (e) {
                 // localStorage may be unavailable
             }
         }
 
         function restoreSettingsButtonPosition() {
-            const { w } = getSettingsButtonSize();
             let saved = null;
             try {
                 saved = JSON.parse(localStorage.getItem(SETTINGS_POS_KEY) || 'null');
@@ -172,26 +190,29 @@ window.Midnight.UI = {
                 // Ignore invalid saved data
             }
 
-            if (saved && Number.isFinite(saved.x) && Number.isFinite(saved.y)) {
-                setSettingsButtonPosition(saved.x, saved.y);
-            } else {
-                setSettingsButtonPosition(window.innerWidth - SETTINGS_EDGE_MARGIN - w, SETTINGS_DEFAULT_TOP);
+            if (saved && (saved.side === 'left' || saved.side === 'right') && Number.isFinite(saved.y)) {
+                dockSettingsButton(saved.side, saved.y);
+                return;
             }
+
+            // Migrate the old absolute {x, y} format: keep the height and dock
+            // to the nearest side. An old position from a wider window could
+            // otherwise leave the gear floating in the middle.
+            if (saved && Number.isFinite(saved.x) && Number.isFinite(saved.y)) {
+                const { w } = getSettingsButtonSize();
+                const side = saved.x + w / 2 < window.innerWidth / 2 ? 'left' : 'right';
+                dockSettingsButton(side, saved.y);
+                return;
+            }
+
+            dockSettingsButton('right', SETTINGS_DEFAULT_TOP);
         }
 
         function snapSettingsButtonToEdge() {
-            const { w, h } = getSettingsButtonSize();
+            const { w } = getSettingsButtonSize();
             const { x, y } = getSettingsButtonPosition();
-            let nextX = x;
-            let nextY = y;
-
-            if (x <= SETTINGS_EDGE_SNAP) nextX = -w / 2;
-            else if (x + w >= window.innerWidth - SETTINGS_EDGE_SNAP) nextX = window.innerWidth - w / 2;
-
-            if (y <= SETTINGS_EDGE_SNAP) nextY = -h / 2;
-            else if (y + h >= window.innerHeight - SETTINGS_EDGE_SNAP) nextY = window.innerHeight - h / 2;
-
-            setSettingsButtonPosition(nextX, nextY);
+            const side = x + w / 2 < window.innerWidth / 2 ? 'left' : 'right';
+            return dockSettingsButton(side, y);
         }
 
         function positionSettingsModal() {
@@ -299,8 +320,8 @@ window.Midnight.UI = {
             });
 
             window.addEventListener('resize', () => {
-                const pos = getSettingsButtonPosition();
-                setSettingsButtonPosition(pos.x, pos.y);
+                const { y } = getSettingsButtonPosition();
+                dockSettingsButton(settingsSide, y);
                 positionSettingsModal();
             });
         }
@@ -330,31 +351,40 @@ window.Midnight.UI = {
                 const isSelected = nextSelection[scheme] === themeId;
                 card.classList.toggle('active', isSelected);
                 card.classList.toggle('is-current', isSelected && themeId === activeTheme);
+                card.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
             });
         }
 
+        function chooseTheme(card) {
+            const themeId = card.getAttribute('data-theme-id');
+            const scheme = card.getAttribute('data-scheme');
+            const nextSelection = window.Midnight.Theme.getSelection();
+
+            // Clicking the selected theme removes it; one theme per scheme max.
+            if (nextSelection[scheme] === themeId) {
+                nextSelection[scheme] = null;
+            } else {
+                nextSelection[scheme] = themeId;
+            }
+
+            // Never leave the user with no theme at all: fall back to the pair.
+            if (!nextSelection.light && !nextSelection.dark) {
+                nextSelection.light = window.Midnight.Theme.DEFAULT_LIGHT_THEME;
+                nextSelection.dark = window.Midnight.Theme.DEFAULT_DARK_THEME;
+            }
+
+            window.Midnight.Theme.saveSelection(nextSelection);
+            window.Midnight.Theme.applyResolved();
+            refreshThemeCards();
+        }
+
         modal.querySelectorAll('.theme-card').forEach(card => {
-            card.addEventListener('click', () => {
-                const themeId = card.getAttribute('data-theme-id');
-                const scheme = card.getAttribute('data-scheme');
-                const nextSelection = window.Midnight.Theme.getSelection();
-
-                // Clicking the selected theme removes it; one theme per scheme max.
-                if (nextSelection[scheme] === themeId) {
-                    nextSelection[scheme] = null;
-                } else {
-                    nextSelection[scheme] = themeId;
+            card.addEventListener('click', () => chooseTheme(card));
+            card.addEventListener('keydown', (event) => {
+                if (event.key === 'Enter' || event.key === ' ') {
+                    event.preventDefault();
+                    chooseTheme(card);
                 }
-
-                // Never leave the user with no theme at all: fall back to the pair.
-                if (!nextSelection.light && !nextSelection.dark) {
-                    nextSelection.light = window.Midnight.Theme.DEFAULT_LIGHT_THEME;
-                    nextSelection.dark = window.Midnight.Theme.DEFAULT_DARK_THEME;
-                }
-
-                window.Midnight.Theme.saveSelection(nextSelection);
-                window.Midnight.Theme.applyResolved();
-                refreshThemeCards();
             });
         });
 
